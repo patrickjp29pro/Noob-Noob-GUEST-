@@ -192,11 +192,10 @@ end
 
 local function onInputEnded(input: InputObject)
 	local kind = input.UserInputType
-	if kind == Enum.UserInputType.MouseButton1 and not usingGamepad then
-		endStroke()
-	elseif kind == Enum.UserInputType.Touch and input == activeTouch then
-		endStroke()
-	elseif input.KeyCode == Enum.KeyCode.ButtonR2 and usingGamepad then
+	local mouseUp = kind == Enum.UserInputType.MouseButton1 and not usingGamepad
+	local touchUp = kind == Enum.UserInputType.Touch and input == activeTouch
+	local triggerUp = input.KeyCode == Enum.KeyCode.ButtonR2 and usingGamepad
+	if mouseUp or touchUp or triggerUp then
 		endStroke()
 	end
 end

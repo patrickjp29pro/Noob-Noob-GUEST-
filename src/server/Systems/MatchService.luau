@@ -57,7 +57,7 @@ local function runMatch()
 		updateCounts()
 		local noobs = Peeps.aliveCount("Noob")
 		local guests = Peeps.aliveCount("Guest")
-		if guests == 0 and noobs == 0 then
+		if (guests == 0 and noobs == 0) or #Players:GetPlayers() == 0 then
 			winner = "Draw"
 			break
 		elseif guests == 0 then
@@ -68,9 +68,6 @@ local function runMatch()
 			break
 		elseif os.clock() >= deadline then
 			winner = if noobs > guests then "Noob" elseif guests > noobs then "Guest" else "Draw"
-			break
-		elseif #Players:GetPlayers() == 0 then
-			winner = "Draw"
 			break
 		end
 	end
