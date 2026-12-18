@@ -15,12 +15,46 @@ return table.freeze({
 	CRATE_COOLDOWN = 1,
 	DUPLICATE_REFUND = 0.5, -- share of the crate cost given back on a duplicate
 	RARITY_WEIGHTS = table.freeze({ Common = 60, Rare = 28, Epic = 10, Legendary = 2 }),
+	PREMIUM_HAT = "Robux Hat",
+	-- Rarity by hat name (a Rarity attribute on the hat wins over this).
+	-- Hats not listed are Common.
+	HAT_RARITIES = table.freeze({
+		["Sombrero"] = "Legendary",
+		["Straw Hat"] = "Legendary",
+		["Storm Hat"] = "Legendary",
 
-	-- Arena (studs). Noob side is +Z, Guest side is -Z, split at Z = 0.
+		["100K Day Sign"] = "Epic",
+		["Shadow Mask"] = "Epic",
+		["Purple Teapot"] = "Epic",
+		["Purple Banded Tophat"] = "Epic",
+		["Lightbulb"] = "Epic",
+
+		["White Tophat"] = "Rare",
+		["Cheese Hat"] = "Rare",
+		["Pilgrim Hat"] = "Rare",
+		["PirateHat"] = "Rare",
+		["Red Stetson"] = "Rare",
+		["Cat Hat"] = "Rare",
+		["Arrow Head"] = "Rare",
+		["Traffic Cone"] = "Rare",
+		["Teapot"] = "Rare",
+	}),
+	-- Parts in the Hats folder that are not hats (bits of the display stand).
+	NOT_HATS = table.freeze({ "MeshPart", "Handle", "Smooth Block Model", "Part" }),
+
+	-- Arena (studs). The game is played side-on, like a 2D game: everything
+	-- lives on a thin slice along X. Noobs on the left, Guests on the right.
 	ARENA_ORIGIN = Vector3.new(0, 0.5, 150), -- away from the hat display stand
-	ARENA_WIDTH = 44, -- X
-	ARENA_LENGTH = 60, -- Z, both halves together
-	NO_BUILD_GAP = 4, -- distance from the middle line where walls may not go
+	ARENA_LENGTH = 76, -- X, both halves together
+	ARENA_DEPTH = 6, -- Z, how thick the 2D slice is
+	SKY_HEIGHT = 40, -- how high things can fly or be drawn
+	NO_BUILD_GAP = 3, -- distance from the middle line where walls may not go
+	MAX_WALL_LENGTH = 22,
+
+	-- Fixed 2D camera: far away with a narrow lens, so it looks flat.
+	CAMERA_DISTANCE = 420,
+	CAMERA_FOV = 6.5,
+	CAMERA_HEIGHT = 13, -- the height the camera looks at, above the floor
 
 	-- Match
 	PEEPS_PER_TEAM = 6,

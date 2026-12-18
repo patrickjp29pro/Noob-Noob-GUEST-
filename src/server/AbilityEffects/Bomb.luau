@@ -41,7 +41,7 @@ function Bomb.cast(team: Arena.Team, target: Vector3)
 	local bomb = makeBomb()
 	Projectile.launch({
 		part = bomb,
-		from = Arena.launchPoint(team, target.X),
+		from = Arena.launchPoint(team),
 		to = target + Vector3.new(0, 1, 0),
 		duration = 1.5,
 		arcHeight = 18,

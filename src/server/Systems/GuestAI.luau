@@ -46,8 +46,9 @@ local function aimFor(abilityId: string): Vector3?
 		if #own == 0 then
 			return nil
 		end
+		-- A wall a few studs in front of one of its own peeps.
 		local p = own[rng:NextInteger(1, #own)]
-		return Vector3.new(p.X, Arena.FloorY, p.Z + 6)
+		return Vector3.new(p.X + Arena.towardEnemy("Guest") * 5, Arena.FloorY, p.Z)
 	end
 	local targets = Peeps.alivePositions("Noob")
 	if #targets == 0 then
@@ -55,7 +56,7 @@ local function aimFor(abilityId: string): Vector3?
 	end
 	local p = targets[rng:NextInteger(1, #targets)]
 	local e = Config.GUEST_AIM_ERROR
-	return p + Vector3.new(rng:NextNumber(-e, e), 0, rng:NextNumber(-e, e))
+	return p + Vector3.new(rng:NextNumber(-e, e), 0, 0)
 end
 
 -- Runs until the match stops. Called by MatchService for each match.

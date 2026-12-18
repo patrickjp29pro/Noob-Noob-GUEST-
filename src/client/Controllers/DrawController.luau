@@ -89,28 +89,18 @@ local function decimate(list: { Vector2 }): { Vector2 }
 	return out
 end
 
-local function aimPoint(screen: Vector2): Vector3?
+-- Where a screen point lands on the 2D play plane.
+local function worldPoint(screen: Vector2): Vector3?
 	local camera = workspace.CurrentCamera
 	if not camera then
 		return nil
 	end
 	local ray = camera:ScreenPointToRay(screen.X, screen.Y)
-	local arena = workspace:FindFirstChild("Arena")
-	if arena then
-		local params = RaycastParams.new()
-		params.FilterType = Enum.RaycastFilterType.Include
-		params.FilterDescendantsInstances = { arena }
-		local hit = workspace:Raycast(ray.Origin, ray.Direction * 1000, params)
-		if hit then
-			return hit.Position
-		end
-	end
-	-- Fall back to the floor plane.
-	local floorY = Config.ARENA_ORIGIN.Y + 0.5
-	if math.abs(ray.Direction.Y) < 1e-4 then
+	local planeZ = Config.ARENA_ORIGIN.Z
+	if math.abs(ray.Direction.Z) < 1e-4 then
 		return nil
 	end
-	local t = (floorY - ray.Origin.Y) / ray.Direction.Y
+	local t = (planeZ - ray.Origin.Z) / ray.Direction.Z
 	if t <= 0 then
 		return nil
 	end
@@ -147,9 +137,12 @@ local function endStroke()
 	for _, p in stroke do
 		sum += p
 	end
-	local aim = aimPoint(sum / #stroke)
+	local aim = worldPoint(sum / #stroke)
+	-- The stroke's ends in the world: a drawn line becomes a wall right there.
+	local lineFrom = worldPoint(stroke[1])
+	local lineTo = worldPoint(stroke[#stroke])
 	if aim then
-		castShape:FireServer(decimate(stroke), aim)
+		castShape:FireServer(decimate(stroke), aim, lineFrom, lineTo)
 	end
 end
 

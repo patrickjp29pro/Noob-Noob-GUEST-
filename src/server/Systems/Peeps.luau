@@ -77,14 +77,16 @@ local function makeHead(team: Team, position: Vector3): Part
 		cap.Parent = head
 	end
 
-	-- Keep the head upright and facing the enemy while it hops.
+	-- Keep the head upright while it hops, turned mostly toward the camera
+	-- and a bit toward the enemy, so you see the face in the side view.
 	local attachment = Instance.new("Attachment")
 	attachment.Name = "AlignAttachment"
 	attachment.Parent = head
 	local align = Instance.new("AlignOrientation")
 	align.Mode = Enum.OrientationAlignmentMode.OneAttachment
 	align.Attachment0 = attachment
-	align.CFrame = CFrame.lookAt(Vector3.zero, Vector3.new(0, 0, -Arena.sign(team)))
+	-- The camera sits at +Z, so the face points mostly +Z.
+	align.CFrame = CFrame.lookAt(Vector3.zero, Vector3.new(Arena.towardEnemy(team) * 0.6, 0, 1))
 	align.MaxTorque = 1e6
 	align.Responsiveness = 40
 	align.Parent = head
@@ -129,8 +131,7 @@ local function kill(peep: Peep)
 	end
 	if part.Parent then
 		part.CanCollide = false
-		part.AssemblyLinearVelocity =
-			Vector3.new(rng:NextNumber(-10, 10), 45, rng:NextNumber(-10, 10))
+		part.AssemblyLinearVelocity = Vector3.new(rng:NextNumber(-10, 10), 45, 0)
 		part.AssemblyAngularVelocity =
 			Vector3.new(rng:NextNumber(-20, 20), rng:NextNumber(-20, 20), 0)
 		Debris:AddItem(part, 2)
@@ -209,11 +210,16 @@ local function step()
 		end
 		if now >= peep.nextHop then
 			peep.nextHop = now + rng:NextNumber(0.6, 1.6)
-			-- Wander around home, nudged back if it drifts toward the middle.
-			local toHome = peep.home - part.Position
-			local wander = Vector3.new(rng:NextNumber(-6, 6), 0, rng:NextNumber(-6, 6))
-			local flat = Vector3.new(toHome.X, 0, toHome.Z) * 0.8 + wander
-			part.AssemblyLinearVelocity = Vector3.new(flat.X, rng:NextNumber(18, 26), flat.Z)
+			-- Wander around home along the line, nudged back if it drifts.
+			local toHome = peep.home.X - part.Position.X
+			local dx = toHome * 0.8 + rng:NextNumber(-6, 6)
+			part.AssemblyLinearVelocity = Vector3.new(dx, rng:NextNumber(18, 26), 0)
+		else
+			-- Stay in the 2D slice.
+			local v = part.AssemblyLinearVelocity
+			if math.abs(v.Z) > 0.5 then
+				part.AssemblyLinearVelocity = Vector3.new(v.X, v.Y, 0)
+			end
 		end
 	end
 end
