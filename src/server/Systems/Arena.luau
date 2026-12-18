@@ -171,4 +171,21 @@ function Arena.init()
 	Arena.build()
 end
 
+-- Players have no avatar, so point streaming at the arena in case
+-- StreamingEnabled is on for this place.
+function Arena.start()
+	local Players = game:GetService("Players")
+	local function focus(player: Player)
+		local folder = Arena.Folder
+		local floor = folder and folder:FindFirstChild("NoobFloor")
+		if floor and floor:IsA("BasePart") then
+			player.ReplicationFocus = floor
+		end
+	end
+	for _, player in Players:GetPlayers() do
+		focus(player)
+	end
+	Players.PlayerAdded:Connect(focus)
+end
+
 return Arena
