@@ -43,7 +43,7 @@ local function runMatch()
 	local noobCount = Config.PEEPS_PER_TEAM
 		+ Config.EXTRA_PEEPS_PER_PLAYER * math.max(#players - 1, 0)
 	-- Noob peeps take turns wearing each player's equipped hat.
-	local hats: { Accessory | false } = {}
+	local hats: { any } = {}
 	for i = 1, noobCount do
 		local owner = players[((i - 1) % math.max(#players, 1)) + 1]
 		hats[i] = (owner and owner.Parent and HatService.equippedFor(owner)) or false

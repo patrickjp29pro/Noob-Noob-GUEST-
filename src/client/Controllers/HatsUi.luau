@@ -66,8 +66,8 @@ local function preview(parent: Instance, hatName: string)
 	viewport.Parent = parent
 
 	local template = Hats.find(hatName)
-	local handle = template and template:FindFirstChild("Handle")
-	if not handle or not handle:IsA("BasePart") then
+	local handle = if template then Hats.handleOf(template) else nil
+	if not handle then
 		return
 	end
 	local copy = handle:Clone()

@@ -95,7 +95,7 @@ local function makeHead(team: Team, position: Vector3): Part
 end
 
 -- hats[i] (optional) is worn by the i-th peep.
-function Peeps.spawnTeam(team: Team, count: number, hats: { Accessory | false }?)
+function Peeps.spawnTeam(team: Team, count: number, hats: { Hats.HatTemplate | false }?)
 	local effects = Arena.Effects
 	assert(effects, "Arena not built")
 	for i = 1, count do

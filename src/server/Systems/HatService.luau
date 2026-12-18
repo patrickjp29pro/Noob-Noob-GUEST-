@@ -35,7 +35,7 @@ function HatService.canWear(player: Player, hat: string): boolean
 end
 
 -- The hat to show on this player's peeps, or nil.
-function HatService.equippedFor(player: Player): Accessory?
+function HatService.equippedFor(player: Player): Hats.HatTemplate?
 	local profile = PlayerData.get(player)
 	if not profile then
 		return nil
