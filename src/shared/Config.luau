@@ -18,8 +18,8 @@ return table.freeze({
 
 	-- Arena (studs). Noob side is +Z, Guest side is -Z, split at Z = 0.
 	ARENA_ORIGIN = Vector3.new(0, 0.5, 150), -- away from the hat display stand
-	ARENA_WIDTH = 64, -- X
-	ARENA_LENGTH = 88, -- Z, both halves together
+	ARENA_WIDTH = 44, -- X
+	ARENA_LENGTH = 60, -- Z, both halves together
 	NO_BUILD_GAP = 4, -- distance from the middle line where walls may not go
 
 	-- Match
@@ -40,7 +40,8 @@ return table.freeze({
 	GAMEPAD_CURSOR_SPEED = 900, -- pixels per second at full stick
 
 	-- Guest AI
-	GUEST_THINK_MIN = 2.2,
-	GUEST_THINK_MAX = 3.8,
-	GUEST_AIM_ERROR = 6,
+	GUEST_THINK_MIN = 3.5,
+	GUEST_THINK_MAX = 5.5,
+	GUEST_AIM_ERROR = 8,
+	GUEST_FIRST_MOVE_DELAY = 5, -- seconds of calm at the start
 })

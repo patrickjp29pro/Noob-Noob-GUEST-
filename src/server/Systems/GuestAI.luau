@@ -61,6 +61,7 @@ end
 -- Runs until the match stops. Called by MatchService for each match.
 function GuestAI.run(difficulty: number)
 	local ink = Config.INK_MAX * 0.5
+	task.wait(Config.GUEST_FIRST_MOVE_DELAY)
 	local lastTime = os.clock()
 	while MatchState.isPlaying() do
 		local think = rng:NextNumber(Config.GUEST_THINK_MIN, Config.GUEST_THINK_MAX) / difficulty

@@ -10,8 +10,8 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local ArenaCamera = {}
 
 local origin = Config.ARENA_ORIGIN
-local EYE = origin + Vector3.new(0, 56, Config.ARENA_LENGTH / 2 + 26)
-local LOOK_AT = origin + Vector3.new(0, 0, -6)
+local EYE = origin + Vector3.new(0, 40, Config.ARENA_LENGTH / 2 + 20)
+local LOOK_AT = origin + Vector3.new(0, 0, -4)
 local VIEW = CFrame.lookAt(EYE, LOOK_AT)
 
 function ArenaCamera.start()
@@ -19,7 +19,7 @@ function ArenaCamera.start()
 		local camera = workspace.CurrentCamera
 		if camera then
 			camera.CameraType = Enum.CameraType.Scriptable
-			camera.FieldOfView = 55
+			camera.FieldOfView = 60
 			camera.CFrame = VIEW
 		end
 	end)
