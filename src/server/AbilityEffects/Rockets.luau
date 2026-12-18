@@ -9,7 +9,7 @@ local Combat = require(Systems.Combat)
 local Abilities = require(ReplicatedStorage.Shared.Abilities)
 local Projectile = require(script.Parent.Projectile)
 
-local RADIUS = 5.5
+local RADIUS = 3.5
 local SPEED = 70
 local SPREAD = 4
 

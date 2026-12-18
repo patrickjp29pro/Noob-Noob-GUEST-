@@ -160,7 +160,7 @@ end
 
 -- A random ground point in a team's half, for spawning peeps.
 function Arena.randomPointInHalf(team: Team, rng: Random): Vector3
-	local depth = rng:NextNumber(HALF_L * 0.3, HALF_L * 0.85)
+	local depth = rng:NextNumber(HALF_L * 0.2, HALF_L * 0.9)
 	return Vector3.new(ORIGIN.X + depth * Arena.sign(team), Arena.FloorY, Arena.PlaneZ)
 end
 

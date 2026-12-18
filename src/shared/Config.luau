@@ -53,7 +53,7 @@ return table.freeze({
 
 	-- Fixed 2D camera: far away with a narrow lens, so it looks flat.
 	CAMERA_DISTANCE = 420,
-	CAMERA_FOV = 6.5,
+	CAMERA_FOV = 7.5,
 	CAMERA_HEIGHT = 13, -- the height the camera looks at, above the floor
 
 	-- Match
