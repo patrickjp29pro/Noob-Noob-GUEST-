@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local Debris = game:GetService("Debris")
 
 local Arena = require(script.Parent.Arena)
+local Hats = require(ReplicatedStorage.Shared.Hats)
 local RetroStyle = require(ReplicatedStorage.Shared.RetroStyle)
 
 type Team = Arena.Team
@@ -93,12 +94,17 @@ local function makeHead(team: Team, position: Vector3): Part
 	return head
 end
 
-function Peeps.spawnTeam(team: Team, count: number)
+-- hats[i] (optional) is worn by the i-th peep.
+function Peeps.spawnTeam(team: Team, count: number, hats: { Accessory | false }?)
 	local effects = Arena.Effects
 	assert(effects, "Arena not built")
-	for _ = 1, count do
+	for i = 1, count do
 		local home = Arena.randomPointInHalf(team, rng)
 		local part = makeHead(team, home)
+		local hat = if hats then hats[i] else nil
+		if hat then
+			Hats.wear(part, hat)
+		end
 		part.Parent = effects
 		part:SetNetworkOwner(nil)
 		table.insert(peeps, {

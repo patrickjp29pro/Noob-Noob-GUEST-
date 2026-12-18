@@ -5,7 +5,16 @@
 return table.freeze({
 	AUTOSAVE_INTERVAL = 60,
 	COINS_PER_WIN = 25,
+	COINS_PER_LOSS = 5, -- a little something for trying
 	PREMIUM_COIN_MULTIPLIER = 2,
+
+	-- Crates and hats. Hats are Accessories in ReplicatedStorage.Hats.
+	-- Set a "Rarity" attribute on each (Common, Rare, Epic, Legendary).
+	-- The Premium hat is the one with attribute Premium = true.
+	CRATE_COST = 100,
+	CRATE_COOLDOWN = 1,
+	DUPLICATE_REFUND = 0.5, -- share of the crate cost given back on a duplicate
+	RARITY_WEIGHTS = table.freeze({ Common = 60, Rare = 28, Epic = 10, Legendary = 2 }),
 
 	-- Arena (studs). Noob side is +Z, Guest side is -Z, split at Z = 0.
 	ARENA_ORIGIN = Vector3.new(0, 0.5, 0),

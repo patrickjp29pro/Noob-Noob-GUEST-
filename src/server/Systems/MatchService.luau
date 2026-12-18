@@ -9,6 +9,7 @@ local AbilityService = require(script.Parent.AbilityService)
 local Arena = require(script.Parent.Arena)
 local Combat = require(script.Parent.Combat)
 local GuestAI = require(script.Parent.GuestAI)
+local HatService = require(script.Parent.HatService)
 local Peeps = require(script.Parent.Peeps)
 local Config = require(ReplicatedStorage.Shared.Config)
 
@@ -41,7 +42,13 @@ local function runMatch()
 
 	local noobCount = Config.PEEPS_PER_TEAM
 		+ Config.EXTRA_PEEPS_PER_PLAYER * math.max(#players - 1, 0)
-	Peeps.spawnTeam("Noob", noobCount)
+	-- Noob peeps take turns wearing each player's equipped hat.
+	local hats: { Accessory | false } = {}
+	for i = 1, noobCount do
+		local owner = players[((i - 1) % math.max(#players, 1)) + 1]
+		hats[i] = (owner and owner.Parent and HatService.equippedFor(owner)) or false
+	end
+	Peeps.spawnTeam("Noob", noobCount, hats)
 	Peeps.spawnTeam("Guest", noobCount)
 	AbilityService.refillAll()
 	updateCounts()
