@@ -21,6 +21,26 @@ Built with [Rojo](https://rojo.space).
 Rojo only manages the scripts and Lighting listed in `default.project.json`.
 Your baseplate, hats and other models stay in the place file as they are.
 
+## How to play (current prototype)
+
+Press Play in Studio. You watch the arena from behind your noob peeps (blue
+side). Draw a shape anywhere on screen; the ability lands where the middle of
+your shape points on the arena.
+
+| Shape | Ability | Ink |
+| --- | --- | --- |
+| Line | Brick Wall on your side | 30 |
+| Circle | Classic Bomb | 25 |
+| Triangle | Retro Zombie | 40 |
+| Zigzag | Rocket Volley | 45 |
+
+- Mouse: hold the left button and draw.
+- Touch: draw with one finger.
+- Controller: hold R2 and steer the cursor with the left stick.
+
+Knock out every Guest peep to win. Tuning lives in `src/shared/Config.luau`
+and `src/shared/Abilities.luau`.
+
 ## Retro look
 
 - Put your arena in a Model or Folder named `Map` in Workspace, or tag parts
