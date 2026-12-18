@@ -41,6 +41,22 @@ your shape points on the arena.
 Knock out every Guest peep to win. Tuning lives in `src/shared/Config.luau`
 and `src/shared/Abilities.luau`.
 
+## Hats, coins and crates
+
+1. In Studio, make a Folder named `Hats` inside **ReplicatedStorage**.
+2. Move your hat Accessories into it.
+3. On each hat, add a string attribute `Rarity`: `Common`, `Rare`, `Epic` or `Legendary`.
+4. On the Premium hat, add a boolean attribute `Premium` = true. It never drops
+   from crates; Premium players can always wear it.
+
+Winning gives 25 coins (5 for a loss), doubled for Premium. A crate costs 100
+coins and gives a random hat; duplicates refund half. Your equipped hat shows on
+your noob peeps.
+
+Saving needs a published place with **Game Settings › Security › Enable Studio
+Access to API Services** turned on. Without it, Studio uses a temporary
+profile that is not saved.
+
 ## Retro look
 
 - Put your arena in a Model or Folder named `Map` in Workspace, or tag parts

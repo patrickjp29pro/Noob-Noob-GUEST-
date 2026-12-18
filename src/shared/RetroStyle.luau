@@ -10,6 +10,7 @@ RetroStyle.Colors = table.freeze({
 	NoobHead = BrickColor.new("Bright yellow"),
 	NoobTorso = BrickColor.new("Bright blue"),
 	NoobLegs = BrickColor.new("Br. yellowish green"),
+	GuestHead = BrickColor.new("Institutional white"),
 	GuestBlack = BrickColor.new("Black"),
 	TeamNoob = BrickColor.new("Bright blue"),
 	TeamGuest = BrickColor.new("Bright red"),

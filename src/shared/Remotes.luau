@@ -4,7 +4,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
-local NAMES = { "CastShape", "CastResult" }
+local NAMES =
+	{ "CastShape", "CastResult", "ProfileSync", "OpenCrate", "CrateResult", "EquipHat", "SetReady" }
 
 local Remotes = {}
 

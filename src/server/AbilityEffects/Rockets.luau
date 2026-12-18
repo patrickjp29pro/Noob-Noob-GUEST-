@@ -9,9 +9,9 @@ local Combat = require(Systems.Combat)
 local Abilities = require(ReplicatedStorage.Shared.Abilities)
 local Projectile = require(script.Parent.Projectile)
 
-local RADIUS = 5.5
+local RADIUS = 3.5
 local SPEED = 70
-local SPREAD = 6
+local SPREAD = 4
 
 local Rockets = {}
 
@@ -42,14 +42,14 @@ function Rockets.cast(team: Arena.Team, target: Vector3)
 	for i, offset in { -SPREAD, 0, SPREAD } do
 		task.delay((i - 1) * 0.15, function()
 			local aim = Arena.clampToHalf(team, target + Vector3.new(offset, 0, 0), false)
-			local from = Arena.launchPoint(team, aim.X) - Vector3.new(0, 4, 0)
+			local from = Arena.launchPoint(team) - Vector3.new(0, 4, 0)
 			local rocket = makeRocket()
 			Projectile.launch({
 				part = rocket,
 				from = from,
 				to = aim,
 				duration = (aim - from).Magnitude / SPEED,
-				arcHeight = 4,
+				arcHeight = 9, -- clears the middle barrier
 				faceVelocity = true,
 				onHit = function(position: Vector3)
 					rocket:Destroy()
