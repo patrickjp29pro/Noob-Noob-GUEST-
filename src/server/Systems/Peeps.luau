@@ -32,7 +32,9 @@ local function makeHead(team: Team, position: Vector3): Part
 	local head = Instance.new("Part")
 	head.Name = team .. "Peep"
 	head.Size = Vector3.new(2, 1, 1)
-	head.BrickColor = RetroStyle.Colors.NoobHead
+	head.BrickColor = if team == "Guest"
+		then RetroStyle.Colors.GuestHead
+		else RetroStyle.Colors.NoobHead
 	head.Material = Enum.Material.Plastic
 	head.TopSurface = Enum.SurfaceType.Smooth
 	head.BottomSurface = Enum.SurfaceType.Smooth

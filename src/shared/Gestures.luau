@@ -233,7 +233,54 @@ do
 	)
 end
 
+-- Outlines for the dotted guide, in a 0..1 box (y down, like the screen).
+local OUTLINES: { [string]: { Point } } = {}
+do
+	local circle: { Point } = {}
+	for i = 0, 48 do
+		local t = (i / 48) * math.pi * 2
+		table.insert(circle, { x = 0.5 + math.cos(t) * 0.5, y = 0.5 + math.sin(t) * 0.5 })
+	end
+	OUTLINES.Circle = circle
+	OUTLINES.Triangle =
+		polyline({ { x = 0.5, y = 0 }, { x = 1, y = 1 }, { x = 0, y = 1 }, { x = 0.5, y = 0 } }, 12)
+	OUTLINES.Zigzag = polyline(
+		{ { x = 0, y = 0 }, { x = 0.33, y = 1 }, { x = 0.66, y = 0 }, { x = 1, y = 1 } },
+		12
+	)
+end
+
 -- Public API ----------------------------------------------------------------
+
+-- The ideal outline of a shape fitted over a stroke, for the dotted guide.
+-- Returns a list of points in the stroke's own coordinates.
+function Gestures.outlineFor(shape: string, stroke: { Point }): { Point }?
+	if #stroke < 2 then
+		return nil
+	end
+	if shape == "Line" then
+		return { stroke[1], stroke[#stroke] }
+	end
+	local outline = OUTLINES[shape]
+	if not outline then
+		return nil
+	end
+	local minX, minY, maxX, maxY = math.huge, math.huge, -math.huge, -math.huge
+	for _, p in stroke do
+		minX, minY = math.min(minX, p.x), math.min(minY, p.y)
+		maxX, maxY = math.max(maxX, p.x), math.max(maxY, p.y)
+	end
+	-- Keep circles round and triangles even: use a square box.
+	local size = math.max(maxX - minX, maxY - minY, 20)
+	local w = if shape == "Zigzag" then math.max(maxX - minX, 20) else size
+	local h = if shape == "Zigzag" then math.max(maxY - minY, 20) else size
+	local cx, cy = (minX + maxX) / 2, (minY + maxY) / 2
+	local out = table.create(#outline)
+	for i, p in outline do
+		out[i] = { x = cx + (p.x - 0.5) * w, y = cy + (p.y - 0.5) * h }
+	end
+	return out
+end
 
 -- Returns the recognized shape and a 0..1 confidence, or nil if nothing fits.
 function Gestures.recognize(points: { Point }): Result?

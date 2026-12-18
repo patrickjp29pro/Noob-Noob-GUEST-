@@ -50,6 +50,7 @@ return table.freeze({
 	SKY_HEIGHT = 30, -- how high things can fly or be drawn
 	NO_BUILD_GAP = 3, -- distance from the middle line where walls may not go
 	MAX_WALL_LENGTH = 22,
+	BARRIER_HEIGHT = 5, -- the wall in the middle between the teams
 
 	-- Fixed 2D camera: far away with a narrow lens, so it looks flat.
 	CAMERA_DISTANCE = 420,

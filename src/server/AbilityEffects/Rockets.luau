@@ -49,7 +49,7 @@ function Rockets.cast(team: Arena.Team, target: Vector3)
 				from = from,
 				to = aim,
 				duration = (aim - from).Magnitude / SPEED,
-				arcHeight = 4,
+				arcHeight = 9, -- clears the middle barrier
 				faceVelocity = true,
 				onHit = function(position: Vector3)
 					rocket:Destroy()

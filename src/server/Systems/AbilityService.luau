@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Arena = require(script.Parent.Arena)
+local Lobby = require(script.Parent.Lobby)
 local Abilities = require(ReplicatedStorage.Shared.Abilities)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Gestures = require(ReplicatedStorage.Shared.Gestures)
@@ -92,7 +93,7 @@ local function onCastShape(
 	rawTo: unknown
 )
 	local state = states[player]
-	if not state or not MatchState.isPlaying() then
+	if not state or not MatchState.isPlaying() or not Lobby.isReady(player) then
 		return
 	end
 	local now = os.clock()

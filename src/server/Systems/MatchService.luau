@@ -2,7 +2,6 @@
 -- The round loop: wait for players, count down, play until a team runs out of
 -- peeps (or time runs out), show results, tidy up, repeat.
 
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local AbilityService = require(script.Parent.AbilityService)
@@ -10,6 +9,7 @@ local Arena = require(script.Parent.Arena)
 local Combat = require(script.Parent.Combat)
 local GuestAI = require(script.Parent.GuestAI)
 local HatService = require(script.Parent.HatService)
+local Lobby = require(script.Parent.Lobby)
 local Peeps = require(script.Parent.Peeps)
 local Config = require(ReplicatedStorage.Shared.Config)
 
@@ -33,7 +33,7 @@ local function updateCounts()
 end
 
 local function runMatch()
-	local players = Players:GetPlayers()
+	local players = Lobby.readyPlayers()
 
 	for i = Config.COUNTDOWN_SECONDS, 1, -1 do
 		setState("Countdown", tostring(i) .. "...")
@@ -64,7 +64,7 @@ local function runMatch()
 		updateCounts()
 		local noobs = Peeps.aliveCount("Noob")
 		local guests = Peeps.aliveCount("Guest")
-		if (guests == 0 and noobs == 0) or #Players:GetPlayers() == 0 then
+		if (guests == 0 and noobs == 0) or #Lobby.readyPlayers() == 0 then
 			winner = "Draw"
 			break
 		elseif guests == 0 then
@@ -84,7 +84,8 @@ local function runMatch()
 		elseif winner == "Guest" then "The Guests win..."
 		else "It's a draw!"
 	setState("Results", text)
-	matchEnded:Fire(winner, players)
+	-- Everyone still playing at the end gets rewards, late joiners included.
+	matchEnded:Fire(winner, Lobby.readyPlayers())
 	task.wait(Config.RESULTS_SECONDS)
 
 	Peeps.clear()
@@ -94,12 +95,12 @@ local function runMatch()
 end
 
 function MatchService.start()
-	setState("Waiting", "Waiting for players...")
+	setState("Waiting", "Press Play to start!")
 	while true do
-		if #Players:GetPlayers() >= Config.MIN_PLAYERS then
+		if #Lobby.readyPlayers() >= Config.MIN_PLAYERS then
 			runMatch()
 		else
-			setState("Waiting", "Waiting for players...")
+			setState("Waiting", "Press Play to start!")
 			task.wait(1)
 		end
 	end

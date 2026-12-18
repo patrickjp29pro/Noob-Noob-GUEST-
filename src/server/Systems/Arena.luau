@@ -77,6 +77,15 @@ function Arena.build()
 		BrickColor = BrickColor.new("Institutional white"),
 	}, folder)
 
+	-- The barrier between the two teams. Peeps can't cross it, and low shots
+	-- have to go over it.
+	makePart({
+		Name = "Barrier",
+		Size = Vector3.new(1.2, Config.BARRIER_HEIGHT, DEPTH),
+		CFrame = CFrame.new(ORIGIN.X, Arena.FloorY + Config.BARRIER_HEIGHT / 2, ORIGIN.Z),
+		BrickColor = BrickColor.new("Dark stone grey"),
+	}, folder)
+
 	-- Short end walls you can see.
 	local endHeight = 4
 	for _, x in { -HALF_L - 0.5, HALF_L + 0.5 } do
