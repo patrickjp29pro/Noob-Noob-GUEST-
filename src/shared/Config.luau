@@ -17,7 +17,7 @@ return table.freeze({
 	RARITY_WEIGHTS = table.freeze({ Common = 60, Rare = 28, Epic = 10, Legendary = 2 }),
 
 	-- Arena (studs). Noob side is +Z, Guest side is -Z, split at Z = 0.
-	ARENA_ORIGIN = Vector3.new(0, 0.5, 0),
+	ARENA_ORIGIN = Vector3.new(0, 0.5, 150), -- away from the hat display stand
 	ARENA_WIDTH = 64, -- X
 	ARENA_LENGTH = 88, -- Z, both halves together
 	NO_BUILD_GAP = 4, -- distance from the middle line where walls may not go
