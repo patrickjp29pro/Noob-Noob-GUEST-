@@ -45,16 +45,16 @@ return table.freeze({
 	-- Arena (studs). The game is played side-on, like a 2D game: everything
 	-- lives on a thin slice along X. Noobs on the left, Guests on the right.
 	ARENA_ORIGIN = Vector3.new(0, 0.5, 150), -- away from the hat display stand
-	ARENA_LENGTH = 76, -- X, both halves together
+	ARENA_LENGTH = 58, -- X, both halves together
 	ARENA_DEPTH = 6, -- Z, how thick the 2D slice is
-	SKY_HEIGHT = 40, -- how high things can fly or be drawn
+	SKY_HEIGHT = 30, -- how high things can fly or be drawn
 	NO_BUILD_GAP = 3, -- distance from the middle line where walls may not go
 	MAX_WALL_LENGTH = 22,
 
 	-- Fixed 2D camera: far away with a narrow lens, so it looks flat.
 	CAMERA_DISTANCE = 420,
-	CAMERA_FOV = 7.5,
-	CAMERA_HEIGHT = 13, -- the height the camera looks at, above the floor
+	CAMERA_FOV = 5.8,
+	CAMERA_HEIGHT = 9, -- the height the camera looks at, above the floor
 
 	-- Match
 	PEEPS_PER_TEAM = 6,
