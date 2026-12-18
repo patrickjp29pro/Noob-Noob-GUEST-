@@ -1,2 +1,39 @@
-# Noob-Noob-GUEST-
-Chick Chick Boom inspired Roblox Project
+# Noob, Noob, GUEST !
+
+An original retro (2006-2008 style) Roblox party game. Your team of little noob
+peeps faces a team of Guests across the arena. Draw shapes to launch abilities
+(classic bombs, retro zombies, old-school gears) to the other side.
+
+Built with [Rojo](https://rojo.space).
+
+## First-time setup (Windows)
+
+1. Install Rokit: see https://github.com/rojo-rbx/rokit (one PowerShell line on that page).
+2. In this folder, run `rokit install` (installs Rojo, Wally, Selene, StyLua at pinned versions).
+3. In Roblox Studio, install the Rojo plugin: run `rojo plugin install`.
+
+## Every session
+
+1. Open your place in Studio.
+2. In this folder, run `rojo serve`.
+3. In Studio, open the Rojo plugin and press Connect.
+
+Rojo only manages the scripts and Lighting listed in `default.project.json`.
+Your baseplate, hats and other models stay in the place file as they are.
+
+## Retro look
+
+- Put your arena in a Model or Folder named `Map` in Workspace, or tag parts
+  `Retro`, and they get plastic material with studs and inlets on play.
+- Colours, fonts and UI style live in `src/shared/RetroStyle.luau`.
+
+## Structure
+
+- `src/shared` → ReplicatedStorage/Shared — types, config, retro style
+- `src/server` → ServerScriptService/Server — authoritative game systems
+- `src/client` → StarterPlayerScripts/Client — input, drawing, UI
+
+## Checks
+
+- Format: `stylua src`
+- Lint: `selene src`
