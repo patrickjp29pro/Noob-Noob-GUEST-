@@ -21,8 +21,16 @@
     },
     "Lighting": {
       "$properties": {
-        "Ambient": [0.5, 0.5, 0.5],
-        "OutdoorAmbient": [0.5, 0.5, 0.5],
+        "Ambient": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "OutdoorAmbient": [
+          0.5,
+          0.5,
+          0.5
+        ],
         "Brightness": 1,
         "ClockTime": 14,
         "GeographicLatitude": 41.73,
@@ -30,6 +38,11 @@
         "EnvironmentDiffuseScale": 0,
         "EnvironmentSpecularScale": 0,
         "ExposureCompensation": 0
+      }
+    },
+    "Players": {
+      "$properties": {
+        "CharacterAutoLoads": false
       }
     }
   }

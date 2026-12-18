@@ -6,4 +6,32 @@ return table.freeze({
 	AUTOSAVE_INTERVAL = 60,
 	COINS_PER_WIN = 25,
 	PREMIUM_COIN_MULTIPLIER = 2,
+
+	-- Arena (studs). Noob side is +Z, Guest side is -Z, split at Z = 0.
+	ARENA_ORIGIN = Vector3.new(0, 0.5, 0),
+	ARENA_WIDTH = 64, -- X
+	ARENA_LENGTH = 88, -- Z, both halves together
+	NO_BUILD_GAP = 4, -- distance from the middle line where walls may not go
+
+	-- Match
+	PEEPS_PER_TEAM = 6,
+	EXTRA_PEEPS_PER_PLAYER = 2,
+	MIN_PLAYERS = 1,
+	COUNTDOWN_SECONDS = 3,
+	MATCH_SECONDS = 180,
+	RESULTS_SECONDS = 6,
+
+	-- Ink: every shape costs ink, which refills over time.
+	INK_MAX = 100,
+	INK_REGEN_PER_SECOND = 14,
+	CAST_COOLDOWN = 0.6,
+
+	-- Drawing
+	MAX_STROKE_POINTS = 256,
+	GAMEPAD_CURSOR_SPEED = 900, -- pixels per second at full stick
+
+	-- Guest AI
+	GUEST_THINK_MIN = 2.2,
+	GUEST_THINK_MAX = 3.8,
+	GUEST_AIM_ERROR = 6,
 })
