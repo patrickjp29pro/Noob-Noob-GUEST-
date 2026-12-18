@@ -11,6 +11,8 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Config = require(script.Parent.Config)
+
 export type HatInfo = { name: string, rarity: string, premium: boolean }
 
 local Hats = {}
@@ -35,6 +37,9 @@ local function hasMesh(part: BasePart): boolean
 end
 
 local function isHat(child: Instance): boolean
+	if table.find(Config.NOT_HATS, child.Name) then
+		return false
+	end
 	if child:IsA("Accessory") then
 		return child:FindFirstChild("Handle") ~= nil
 	end
@@ -65,12 +70,12 @@ end
 local function infoFor(hat: Instance): HatInfo
 	local rarity = hat:GetAttribute("Rarity")
 	if typeof(rarity) ~= "string" or Hats.RARITY_COLORS[rarity] == nil then
-		rarity = "Common"
+		rarity = Config.HAT_RARITIES[hat.Name] or "Common"
 	end
 	return {
 		name = hat.Name,
 		rarity = rarity :: string,
-		premium = hat:GetAttribute("Premium") == true,
+		premium = hat:GetAttribute("Premium") == true or hat.Name == Config.PREMIUM_HAT,
 	}
 end
 
