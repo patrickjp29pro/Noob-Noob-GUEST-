@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Arena = require(script.Parent.Arena)
+local Lobby = require(script.Parent.Lobby)
 local Abilities = require(ReplicatedStorage.Shared.Abilities)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Gestures = require(ReplicatedStorage.Shared.Gestures)
@@ -16,7 +17,8 @@ local MatchState = require(ReplicatedStorage.Shared.MatchState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 
 local Effects = script.Parent.Parent.AbilityEffects
-local casters: { [string]: { cast: (Arena.Team, Vector3) -> () } } = {
+type Line = { from: Vector3, to: Vector3 }
+local casters: { [string]: { cast: (Arena.Team, Vector3, Line?) -> () } } = {
 	BrickWall = require(Effects.BrickWall) :: any,
 	Bomb = require(Effects.Bomb) :: any,
 	Zombie = require(Effects.Zombie) :: any,
@@ -60,23 +62,38 @@ end
 
 -- Cast for any team with no ink checks (used by the Guest AI and by players
 -- after validation).
-function AbilityService.cast(team: Arena.Team, abilityId: string, aim: Vector3)
+-- `line` is where a Line shape was drawn in the world (walls follow it).
+function AbilityService.cast(team: Arena.Team, abilityId: string, aim: Vector3, line: Line?)
 	local ability = Abilities.byId[abilityId]
 	local caster = casters[abilityId]
 	if not ability or not caster then
 		return
 	end
 	local target = Arena.clampToHalf(team, aim, ability.targetsOwnSide)
-	caster.cast(team, target)
+	caster.cast(team, target, line)
+end
+
+local function isFiniteVector(v: unknown): boolean
+	if typeof(v) ~= "Vector3" then
+		return false
+	end
+	local vec = v :: Vector3
+	return isFiniteNumber(vec.X) and isFiniteNumber(vec.Y) and isFiniteNumber(vec.Z)
 end
 
 local function reply(player: Player, ok: boolean, shape: string?, message: string)
 	castResult:FireClient(player, { ok = ok, shape = shape, message = message })
 end
 
-local function onCastShape(player: Player, rawStroke: unknown, rawAim: unknown)
+local function onCastShape(
+	player: Player,
+	rawStroke: unknown,
+	rawAim: unknown,
+	rawFrom: unknown,
+	rawTo: unknown
+)
 	local state = states[player]
-	if not state or not MatchState.isPlaying() then
+	if not state or not MatchState.isPlaying() or not Lobby.isReady(player) then
 		return
 	end
 	local now = os.clock()
@@ -85,12 +102,14 @@ local function onCastShape(player: Player, rawStroke: unknown, rawAim: unknown)
 	end
 
 	local stroke = parseStroke(rawStroke)
-	if not stroke or typeof(rawAim) ~= "Vector3" then
+	if not stroke or not isFiniteVector(rawAim) then
 		return
 	end
 	local aim = rawAim :: Vector3
-	if not (isFiniteNumber(aim.X) and isFiniteNumber(aim.Y) and isFiniteNumber(aim.Z)) then
-		return
+	-- Where the line was drawn. Clamped to the player's half by the wall itself.
+	local line: Line? = nil
+	if isFiniteVector(rawFrom) and isFiniteVector(rawTo) then
+		line = { from = rawFrom :: Vector3, to = rawTo :: Vector3 }
 	end
 
 	local result = Gestures.recognize(stroke)
@@ -111,7 +130,7 @@ local function onCastShape(player: Player, rawStroke: unknown, rawAim: unknown)
 	state.ink -= ability.cost
 	state.lastCast = now
 	player:SetAttribute("Ink", state.ink)
-	AbilityService.cast("Noob", ability.id, aim)
+	AbilityService.cast("Noob", ability.id, aim, line)
 	reply(player, true, result.shape, ability.displayName .. "!")
 end
 
