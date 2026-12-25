@@ -46,7 +46,8 @@ local function tree(position: Vector3, scale: number, parent: Instance)
 		CFrame = CFrame.new(position + Vector3.new(0, trunkHeight / 2, 0)),
 		BrickColor = BrickColor.new("Reddish brown"),
 	}, parent)
-	ball(position + Vector3.new(0, trunkHeight + 2 * scale, 0), 6 * scale, "Earth green", parent)
+	local leaves = if rng:NextNumber() < 0.5 then "Dark green" else "Camo"
+	ball(position + Vector3.new(0, trunkHeight + 2 * scale, 0), 6 * scale, leaves, parent)
 end
 
 local function cloud(position: Vector3, parent: Instance)
@@ -73,11 +74,12 @@ function Scenery.build()
 	local groundY = ORIGIN.Y - 0.1 -- grass top, just under the arena floor
 	local z = ORIGIN.Z
 
-	-- Grass field from just in front of the arena to far behind it.
+	-- Grass field from well in front of the arena to far behind it, so the
+	-- bottom of the screen is grass too, not the grey baseplate.
 	prop({
 		Name = "Grass",
-		Size = Vector3.new(320, 1, 140),
-		CFrame = CFrame.new(ORIGIN.X, groundY - 0.5, z - 60),
+		Size = Vector3.new(320, 1, 240),
+		CFrame = CFrame.new(ORIGIN.X, groundY - 0.5, z - 20),
 		BrickColor = BrickColor.new("Bright green"),
 	}, folder)
 	-- A dirt edge along the front of the stage.
@@ -95,7 +97,7 @@ function Scenery.build()
 		ball(
 			Vector3.new(x, groundY - size * 0.25, z - rng:NextNumber(70, 95)),
 			size,
-			"Grime",
+			"Medium green",
 			folder
 		)
 	end
@@ -110,10 +112,11 @@ function Scenery.build()
 		)
 	end
 
-	-- Trees between the arena and the hills.
-	for i = -6, 6 do
-		local x = ORIGIN.X + i * 11 + rng:NextNumber(-3, 3)
-		tree(Vector3.new(x, groundY, z - rng:NextNumber(14, 34)), rng:NextNumber(0.8, 1.3), folder)
+	-- Small trees between the arena and the hills, kept short so they sit
+	-- low behind the stage instead of covering the flight area.
+	for i = -5, 5 do
+		local x = ORIGIN.X + i * 13 + rng:NextNumber(-3, 3)
+		tree(Vector3.new(x, groundY, z - rng:NextNumber(18, 34)), rng:NextNumber(0.5, 0.8), folder)
 	end
 
 	-- Clouds.

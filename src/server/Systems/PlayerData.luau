@@ -153,11 +153,19 @@ local function claim(player: Player): Profile?
 		lockedElsewhere = false
 		activeStore:UpdateAsync(keyFor(player), function(old: Stored?): Stored?
 			local now = os.time()
+			-- Studio playtests often stop before the final save lands, so a
+			-- Studio session may take over a lock left by an earlier Studio
+			-- session. Locks held by live servers are always respected.
+			local studioLeftover = RunService:IsStudio()
+				and old ~= nil
+				and old.lock ~= nil
+				and string.sub(old.lock.jobId, 1, 7) == "studio-"
 			if
 				old
 				and old.lock
 				and old.lock.jobId ~= jobId
 				and now - old.lock.time < LOCK_STALE_SECONDS
+				and not studioLeftover
 			then
 				lockedElsewhere = true
 				return nil -- abort the write

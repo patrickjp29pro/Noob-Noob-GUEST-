@@ -44,9 +44,9 @@ function ArenaCamera.start()
 			orthographic = tryOrthographic(camera)
 		end
 		camera.CameraType = Enum.CameraType.Scriptable
-		if not orthographic then
-			camera.FieldOfView = Config.CAMERA_FOV
-		end
+		-- Always set the narrow lens too: where the orthographic property exists
+		-- but the beta is off, setting it succeeds yet renders in perspective.
+		camera.FieldOfView = Config.CAMERA_FOV
 		camera.CFrame = VIEW
 	end)
 end
