@@ -1,13 +1,20 @@
 --!strict
 -- The little hopping heads. Noob peeps are the players' team, Guest peeps are
 -- the enemy NPC team. A team loses when all its peeps are gone.
+--
+-- Peeps don't use physics. The server plans each hop and stores it on the
+-- peep as attributes (see PeepMotion); clients animate it smoothly with squash
+-- and stretch, and the server works out positions from the same maths.
 
+local CollectionService = game:GetService("CollectionService")
+local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local Debris = game:GetService("Debris")
 
 local Arena = require(script.Parent.Arena)
+local Config = require(ReplicatedStorage.Shared.Config)
 local Hats = require(ReplicatedStorage.Shared.Hats)
+local PeepMotion = require(ReplicatedStorage.Shared.PeepMotion)
 local RetroStyle = require(ReplicatedStorage.Shared.RetroStyle)
 
 type Team = Arena.Team
@@ -15,30 +22,39 @@ type Team = Arena.Team
 type Peep = {
 	part: Part,
 	team: Team,
-	home: Vector3,
-	nextHop: number,
+	home: number, -- x it likes to stay near
+	hop: PeepMotion.Hop,
+	nextHop: number, -- server time of the next take-off
 	alive: boolean,
 }
 
 local Peeps = {}
 
 local CLASSIC_FACE = "rbxasset://textures/face.png"
+local TAG = "Peep"
 local rng = Random.new()
 local peeps: { Peep } = {}
 local died = Instance.new("BindableEvent")
 Peeps.Died = died.Event -- (team: Team)
 
-local function makeHead(team: Team, position: Vector3): Part
+local function now(): number
+	return workspace:GetServerTimeNow()
+end
+
+local function makeHead(team: Team, x: number): Part
 	local head = Instance.new("Part")
 	head.Name = team .. "Peep"
 	head.Size = Vector3.new(2, 1, 1)
+	head.Anchored = true
+	head.CanCollide = false
+	head.CanTouch = false
+	head.CanQuery = false
 	head.BrickColor = if team == "Guest"
 		then RetroStyle.Colors.GuestHead
 		else RetroStyle.Colors.NoobHead
 	head.Material = Enum.Material.Plastic
 	head.TopSurface = Enum.SurfaceType.Smooth
 	head.BottomSurface = Enum.SurfaceType.Smooth
-	head.CustomPhysicalProperties = PhysicalProperties.new(0.7, 0.4, 0.3)
 
 	local mesh = Instance.new("SpecialMesh")
 	mesh.MeshType = Enum.MeshType.Head
@@ -48,11 +64,9 @@ local function makeHead(team: Team, position: Vector3): Part
 	local face = Instance.new("Decal")
 	face.Name = "face"
 	face.Texture = CLASSIC_FACE
-	-- The head itself is turned to face the enemy, so the face goes on Front.
 	face.Face = Enum.NormalId.Front
 	face.Parent = head
 
-	-- Where hats go later (cosmetics step).
 	local hatAttachment = Instance.new("Attachment")
 	hatAttachment.Name = "HatAttachment"
 	hatAttachment.Position = Vector3.new(0, 0.6, 0)
@@ -66,56 +80,60 @@ local function makeHead(team: Team, position: Vector3): Part
 		cap.BrickColor = RetroStyle.Colors.GuestBlack
 		cap.Material = Enum.Material.Plastic
 		cap.CanCollide = false
+		cap.CanTouch = false
+		cap.CanQuery = false
 		cap.Massless = true
-		cap.CFrame = CFrame.new(position + Vector3.new(0, 0.7, 0))
 		local capMesh = Instance.new("SpecialMesh")
 		capMesh.MeshType = Enum.MeshType.Sphere
 		capMesh.Scale = Vector3.new(1, 0.8, 1)
 		capMesh.Parent = cap
+		cap.CFrame = CFrame.new(0, 0.7, 0)
+		cap.Parent = head
+	end
+
+	-- Face the camera, turned a little toward the enemy.
+	local facing = CFrame.lookAt(Vector3.zero, Vector3.new(Arena.towardEnemy(team) * 0.6, 0, 1))
+	head.CFrame = CFrame.new(x, Arena.FloorY + PeepMotion.REST_HEIGHT, Arena.PlaneZ)
+		* facing.Rotation
+	local cap = head:FindFirstChild("GuestCap")
+	if cap and cap:IsA("BasePart") then
+		cap.CFrame = head.CFrame * CFrame.new(0, 0.7, 0)
 		local weld = Instance.new("WeldConstraint")
 		weld.Part0 = head
 		weld.Part1 = cap
 		weld.Parent = cap
-		cap.Parent = head
 	end
-
-	-- Keep the head upright while it hops, turned mostly toward the camera
-	-- and a bit toward the enemy, so you see the face in the side view.
-	local attachment = Instance.new("Attachment")
-	attachment.Name = "AlignAttachment"
-	attachment.Parent = head
-	local align = Instance.new("AlignOrientation")
-	align.Mode = Enum.OrientationAlignmentMode.OneAttachment
-	align.Attachment0 = attachment
-	-- The camera sits at +Z, so the face points mostly +Z.
-	align.CFrame = CFrame.lookAt(Vector3.zero, Vector3.new(Arena.towardEnemy(team) * 0.6, 0, 1))
-	align.MaxTorque = 1e6
-	align.Responsiveness = 40
-	align.Parent = head
-
-	head.CFrame = CFrame.new(position + Vector3.new(0, 1, 0)) * align.CFrame.Rotation
 	head:SetAttribute("Team", team)
 	return head
 end
+
+local function positionOf(peep: Peep): Vector3
+	local x, y = PeepMotion.offset(peep.hop, now())
+	return Vector3.new(x, Arena.FloorY + y, Arena.PlaneZ)
+end
+Peeps.positionOf = positionOf
 
 -- hats[i] (optional) is worn by the i-th peep.
 function Peeps.spawnTeam(team: Team, count: number, hats: { Hats.HatTemplate | false }?)
 	local effects = Arena.Effects
 	assert(effects, "Arena not built")
 	for i = 1, count do
-		local home = Arena.randomPointInHalf(team, rng)
-		local part = makeHead(team, home)
+		local x = Arena.randomPointInHalf(team, rng).X
+		local part = makeHead(team, x)
 		local hat = if hats then hats[i] else nil
 		if hat then
 			Hats.wear(part, hat)
 		end
+		local hop = { from = x, to = x, start = now(), duration = 0, height = 0 }
+		PeepMotion.writeHop(part, hop)
 		part.Parent = effects
-		part:SetNetworkOwner(nil)
+		CollectionService:AddTag(part, TAG)
 		table.insert(peeps, {
 			part = part,
 			team = team,
-			home = home,
-			nextHop = os.clock() + rng:NextNumber(0, 1),
+			home = x,
+			hop = hop,
+			nextHop = now() + rng:NextNumber(0.1, 1),
 			alive = true,
 		})
 	end
@@ -127,15 +145,15 @@ local function kill(peep: Peep)
 	end
 	peep.alive = false
 	local part = peep.part
-	local align = part:FindFirstChildOfClass("AlignOrientation")
-	if align then
-		align:Destroy()
-	end
 	if part.Parent then
-		part.CanCollide = false
-		part.AssemblyLinearVelocity = Vector3.new(rng:NextNumber(-10, 10), 45, 0)
-		part.AssemblyAngularVelocity =
-			Vector3.new(rng:NextNumber(-20, 20), rng:NextNumber(-20, 20), 0)
+		-- Clients play the pop-off animation; the server just tidies up.
+		local at = positionOf(peep)
+		part:SetAttribute("DeadX", at.X)
+		part:SetAttribute("DeadY", at.Y)
+		part:SetAttribute("DeadAt", now())
+		part:SetAttribute("Dead", true)
+		CollectionService:RemoveTag(part, TAG)
+		CollectionService:AddTag(part, "DeadPeep")
 		Debris:AddItem(part, 2)
 	end
 	died:Fire(peep.team)
@@ -145,7 +163,7 @@ function Peeps.killWithin(position: Vector3, radius: number, onlyTeam: Team?): n
 	local count = 0
 	for _, peep in peeps do
 		if peep.alive and (onlyTeam == nil or peep.team == onlyTeam) then
-			if (peep.part.Position - position).Magnitude <= radius then
+			if (positionOf(peep) - position).Magnitude <= radius then
 				kill(peep)
 				count += 1
 			end
@@ -158,7 +176,7 @@ function Peeps.alivePositions(team: Team): { Vector3 }
 	local out = {}
 	for _, peep in peeps do
 		if peep.alive and peep.team == team then
-			table.insert(out, peep.part.Position)
+			table.insert(out, positionOf(peep))
 		end
 	end
 	return out
@@ -179,10 +197,11 @@ function Peeps.nearest(team: Team, from: Vector3): Vector3?
 	local bestDist = math.huge
 	for _, peep in peeps do
 		if peep.alive and peep.team == team then
-			local d = (peep.part.Position - from).Magnitude
+			local p = positionOf(peep)
+			local d = (p - from).Magnitude
 			if d < bestDist then
 				bestDist = d
-				best = peep.part.Position
+				best = p
 			end
 		end
 	end
@@ -199,29 +218,35 @@ function Peeps.clear()
 	table.clear(peeps)
 end
 
+-- Plan the next hop: a short hop around home, staying in the team's half.
+local function planHop(peep: Peep, t: number)
+	local x = peep.hop.to
+	local wander = rng:NextNumber(-Config.PEEP_WANDER, Config.PEEP_WANDER)
+	local target = Arena.clampX(peep.team, peep.home + wander, true)
+	-- Little hops: never more than a few studs at a time.
+	local step = math.clamp(target - x, -Config.PEEP_MAX_STEP, Config.PEEP_MAX_STEP)
+	local hop: PeepMotion.Hop = {
+		from = x,
+		to = x + step,
+		start = t,
+		duration = rng:NextNumber(0.42, 0.6),
+		height = rng:NextNumber(1.6, 3.2),
+	}
+	peep.hop = hop
+	PeepMotion.writeHop(peep.part, hop)
+	peep.nextHop = t + hop.duration + rng:NextNumber(0.25, 1.1)
+end
+
 local function step()
-	local now = os.clock()
+	local t = now()
 	for _, peep in peeps do
 		if not peep.alive then
 			continue
 		end
-		local part = peep.part
-		if not part.Parent or Arena.isOutOfBounds(part.Position) then
+		if not peep.part.Parent then
 			kill(peep)
-			continue
-		end
-		if now >= peep.nextHop then
-			peep.nextHop = now + rng:NextNumber(0.6, 1.6)
-			-- Wander around home along the line, nudged back if it drifts.
-			local toHome = peep.home.X - part.Position.X
-			local dx = toHome * 0.8 + rng:NextNumber(-6, 6)
-			part.AssemblyLinearVelocity = Vector3.new(dx, rng:NextNumber(18, 26), 0)
-		else
-			-- Stay in the 2D slice.
-			local v = part.AssemblyLinearVelocity
-			if math.abs(v.Z) > 0.5 then
-				part.AssemblyLinearVelocity = Vector3.new(v.X, v.Y, 0)
-			end
+		elseif t >= peep.nextHop then
+			planHop(peep, t)
 		end
 	end
 end

@@ -56,9 +56,13 @@ return table.freeze({
 	CAMERA_DISTANCE = 420,
 	CAMERA_FOV = 5.8,
 	CAMERA_HEIGHT = 9, -- the height the camera looks at, above the floor
+	CAMERA_PITCH = 12, -- degrees the camera looks down, to see the stage top
+	TRY_ORTHOGRAPHIC = true, -- use the real orthographic camera if Roblox allows it
 
 	-- Match
 	PEEPS_PER_TEAM = 6,
+	PEEP_WANDER = 5, -- how far peeps roam from their spot
+	PEEP_MAX_STEP = 2.5, -- longest single hop
 	EXTRA_PEEPS_PER_PLAYER = 2,
 	MIN_PLAYERS = 1,
 	COUNTDOWN_SECONDS = 3,
